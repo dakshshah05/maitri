@@ -43,3 +43,15 @@ No WhatsApp message was sent and no phone call was placed.
 - Reduced-motion and coarse-pointer fallbacks were reviewed in source; the available browser API did not expose media-preference emulation. OS reduced-motion and a physical touch device were not exercised.
 - No automated layout-shift performance score, screen-reader session, or external WhatsApp app handoff was run.
 - The GitHub repository is ready for Vercel import; no hosting deployment or final domain was requested. Canonical and absolute sharing URLs remain to be set after deployment.
+
+## Cart and additional photography update
+
+- Added local responsive Plain Paratha and Mathri photos; all five regular products now have photography.
+- Five automated cart tests pass (`npm test`): exact two-pack Theple message, merging and variant separation, editing/removal, every product’s pricing, invalid stored data, and empty/quote-only carts.
+- Lint, type checking, and production build passed after the update.
+- Browser-tested adding all nine orderable options, combining into one message, increasing quantities, removing items, and optional notes.
+- Confirmed the exact example: two Theple vacuum packs produces a ₹50 line and ₹50 priced subtotal in the decoded WhatsApp URL.
+- Cart survived a page refresh. Escape closed the dialog and restored focus to the cart button. Removing every line showed the empty state; Explore the menu closed the dialog successfully.
+- At 360 px, cart content width equaled its scroll width with no horizontal overflow. The updated storefront passed overflow checks at 360, 390, 768, 1024, and 1440 px. All loaded images had nonzero natural width.
+- Production browser console reported no errors or warnings. No WhatsApp message was actually sent.
+- Earlier single-item link checks describe the original version; the updated product controls use cart selection and a combined WhatsApp enquiry. Reduced-motion limitations above still apply.

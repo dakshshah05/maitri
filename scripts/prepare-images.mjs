@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 const source = process.argv[2]
 if (!source) throw new Error('Usage: node scripts/prepare-images.mjs <source-directory>')
 await mkdir('public/images', { recursive: true })
-for (const name of ['hero', 'brownie', 'sabzi', 'theple', 'cake', 'khamni']) {
+for (const name of ['hero', 'brownie', 'sabzi', 'theple', 'cake', 'khamni', 'paratha', 'mathri']) {
   for (const width of [480, 800, 1280]) {
     await sharp(resolve(source, `${name}.png`)).resize({ width }).webp({ quality: 82 }).toFile(`public/images/${name}-${width}.webp`)
   }
