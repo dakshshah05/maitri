@@ -34,7 +34,7 @@ WhatsApp actions open a prefilled enquiry in a new tab; the visitor reviews and 
 
 ## Design and assets
 
-The editorial direction combines Fraunces and DM Sans, a paper-toned hero mat, a bento menu, and terracotta/green weekend features. The supplied `Maitri Homemade Bakes & Bites.png` is retained and optimized for the About section. The navigation uses a typographic wordmark to remain legible at small sizes.
+The editorial direction combines Fraunces and DM Sans, a paper-toned hero mat, a bento menu, and terracotta/green weekend features. The supplied `Maitri Homemade Bakes & Bites.png` is retained in the repository. The About section features the supplied `Neetu.jpeg` portrait of Neetu Shah, owner and chef, served as optimized responsive WebP images. The navigation uses a typographic wordmark to remain legible at small sizes.
 
 No thali photograph was supplied. Eight illustrative AI-generated food photographs (hero thali, Theple, cake, sev khamni, plain paratha, mathri, brownie tub, and aloo pyaaz sabzi) were created for this implementation. These are visual representations, not documentary photos of Neetu’s actual products. Replace them with business photography when available. The hero caption labels the thali as serving inspiration; it is not offered as a menu item. Plain Paratha and Mathri now have matching generated product photos.
 

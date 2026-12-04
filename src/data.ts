@@ -21,4 +21,4 @@ export const specials: Special[] = [
   { id: 'brownie', name: 'Brownie Tub', eyebrow: 'A sweet weekend', description: 'A little chocolate. A lot to look forward to.', image: 'brownie', alt: 'A tub of rich chocolate brownie pieces', options: [ { cartId: 'brownie-single', label: 'Single tub', price: '₹550', regular: '₹600', message: messages.single, action: 'Enquire for single tub' }, { cartId: 'brownie-double', label: 'Double tub', price: '₹1,000', message: messages.double, action: 'Enquire for double tub' } ] },
   { id: 'sabzi', name: 'Aloo Pyaaz Sabzi', eyebrow: 'The savoury special', description: 'Potatoes and onions, nestled in a comforting gravy.', image: 'sabzi', alt: 'Potato chunks and onion petals in a rich gravy', options: [ { cartId: 'sabzi', label: 'Pricing & availability', price: 'Ask on WhatsApp', message: messages.sabzi, action: 'Ask on WhatsApp' } ] },
 ]
-export const assets = { hero: 'hero', brand: '/images/brand.webp' } as const
+export const assets = { hero: 'hero', brand: '/images/brand.webp', owner: { src: '/images/neetu-800.webp', srcSet: '/images/neetu-400.webp 400w, /images/neetu-800.webp 800w', width: 1165, height: 1350 } } as const

@@ -55,3 +55,10 @@ No WhatsApp message was sent and no phone call was placed.
 - At 360 px, cart content width equaled its scroll width with no horizontal overflow. The updated storefront passed overflow checks at 360, 390, 768, 1024, and 1440 px. All loaded images had nonzero natural width.
 - Production browser console reported no errors or warnings. No WhatsApp message was actually sent.
 - Earlier single-item link checks describe the original version; the updated product controls use cart selection and a combined WhatsApp enquiry. Reduced-motion limitations above still apply.
+
+## Owner portrait — 4 December 2026
+
+- Replaced the About illustration with the supplied Neetu.jpeg portrait, with her name and Owner & chef caption and updated introduction.
+- Added optimized 400 px and 800 px WebP variants, responsive image selection, descriptive alt text, reserved dimensions and lazy loading.
+- Lint, TypeScript checking and production build passed.
+- Visually inspected desktop and 390 px mobile layouts. Portrait loaded successfully, no horizontal overflow or browser console errors observed.
