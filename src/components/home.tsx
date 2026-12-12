@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
-import { Clock, Instagram, MessageCircle, Phone, ScanLine, Sparkles } from 'lucide-react'
-import { assets, business, products, whatsappUrl } from '../data'
-import { Link } from '../router'
+import { Clock, Droplets, Instagram, MessageCircle, Phone, ScanLine, Sparkles } from 'lucide-react'
+import { assets, business, products, readyToEat, whatsappUrl } from '../data'
+import { Link, useMediaQuery } from '../router'
 import { AddToCart } from '../cart'
 import { FoodImage, Logo, VegMark, WhatsAppLink } from './layout'
 import { Magnetic, Marquee, Reveal, SplitText, Tilt } from './effects'
 import { QrCode, guideUrl } from './QrCode'
+import { ProductVisual } from './PackArt'
 
 /* ---------- Hero: motion layers around the badge ---------- */
 function useLayer(sx: MotionValue<number>, sy: MotionValue<number>, scroll: MotionValue<number>, depth: number, travel: number) {
@@ -22,8 +23,10 @@ export function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const px = useMotionValue(0), py = useMotionValue(0)
   const sx = useSpring(px, { stiffness: 60, damping: 18 }), sy = useSpring(py, { stiffness: 60, damping: 18 })
-  const badge = useLayer(sx, sy, scrollYProgress, 14, 60), back = useLayer(sx, sy, scrollYProgress, -22, -120)
-  const mid = useLayer(sx, sy, scrollYProgress, 30, 200), front = useLayer(sx, sy, scrollYProgress, 44, 320)
+  // On phones the photos sit above the headline, so they don't drift on scroll.
+  const drift = useMediaQuery('(min-width: 900px)') ? 1 : 0
+  const badge = useLayer(sx, sy, scrollYProgress, 14, 60 * drift), back = useLayer(sx, sy, scrollYProgress, -22, -120 * drift)
+  const mid = useLayer(sx, sy, scrollYProgress, 30, 200 * drift), front = useLayer(sx, sy, scrollYProgress, 44, 320 * drift)
   const rotateX = useTransform(sy, value => value * -9), rotateY = useTransform(sx, value => value * 9)
   return <section id="home" tabIndex={-1} ref={ref} className="hero" aria-labelledby="hero-heading"
     onPointerMove={event => { if (reduced || event.pointerType !== 'mouse') return; px.set(event.clientX / window.innerWidth - 0.5); py.set(event.clientY / window.innerHeight - 0.5) }}>
@@ -31,7 +34,7 @@ export function Hero() {
       <motion.p className="hand hero-hand" initial={reduced ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5, duration: 0.8 }}>from Neetu’s kitchen to yours</motion.p>
       <h1 id="hero-heading"><SplitText text="Food that tastes" immediate delay={0.25} /><br /><SplitText text="like home." immediate delay={0.45} className="hero-line-2" /></h1>
       <motion.p className="hero-lead" initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8 }}>
-        Theple, sev khamni, mathri, cakes and weekend specials, cooked by Neetu Shah in her own kitchen. Order on WhatsApp in a few taps.
+        Theple, sev khamni, mathri, cakes, ready-to-eat poha and weekend specials, cooked by Neetu Shah in her own kitchen. Order on WhatsApp in a few taps.
       </motion.p>
       <motion.div className="hero-actions" initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.95, duration: 0.8 }}>
         <Magnetic><Link to="/#menu" className="btn btn-primary btn-lg">Open the menu</Link></Magnetic>
@@ -57,7 +60,7 @@ export function Hero() {
 export function DishMarquee() {
   return <div className="dish-marquee" aria-label="Dishes at Maitri">
     <Marquee speed={38}>
-      {products.map(product => <span className="marquee-item" key={product.slug}><img src={`/images/${product.image}-480.webp`} alt="" width="56" height="56" loading="lazy" />{product.name}<span className="marquee-heart" aria-hidden="true">♥</span></span>)}
+      {products.map(product => <span className="marquee-item" key={product.slug}><img src={product.image ? `/images/${product.image}-480.webp` : '/images/logo-160.webp'} alt="" width="56" height="56" loading="lazy" />{product.name}<span className="marquee-heart" aria-hidden="true">♥</span></span>)}
     </Marquee>
   </div>
 }
@@ -110,14 +113,13 @@ export function WeekendStack() {
     </div>
     <div className="stack">
       {specials.map((product, index) => <StackCard key={product.slug} index={index} total={total} progress={scrollYProgress}>
-        <div className="stack-photo"><FoodImage name={product.image} alt={product.alt} sizes="(max-width: 800px) 92vw, 560px" /><span className="stack-flag"><Sparkles size={14} />Weekend</span></div>
+        <div className="stack-photo"><ProductVisual product={product} sizes="(max-width: 800px) 92vw, 560px" /><span className="stack-flag"><Sparkles size={14} />Weekend</span></div>
         <div className="stack-body">
           <p className="hand">{product.note}</p>
           <h3>{product.name}</h3>
           <p className="menu-desc">{product.description}</p>
           <p className="menu-price">{product.regularPrice && <s aria-label={`Regular price ${product.regularPrice}`}>{product.regularPrice}</s>}{product.priceLabel}</p>
           <AddToCart cartIds={product.cartIds} />
-          <Link to={`/guide/${product.slug}`} className="guide-link">How to make it at home</Link>
         </div>
       </StackCard>)}
       <StackCard index={specials.length} total={total} progress={scrollYProgress}>
@@ -132,34 +134,43 @@ export function WeekendStack() {
   </section>
 }
 
-/* ---------- QR sticker explainer ---------- */
-export function QrSection() {
+/* ---------- Ready to eat: products + QR sticker explainer ---------- */
+export function ReadyToEat() {
   const origin = window.location.origin
-  return <section id="guides" tabIndex={-1} className="qr-section" aria-labelledby="qr-heading">
-    <Reveal className="qr-visual">
+  const first = readyToEat[0]
+  return <section id="ready-to-eat" tabIndex={-1} className="qr-section" aria-labelledby="qr-heading">
+    <div className="qr-copy">
+      <p className="hand">hot water, a few minutes, done</p>
+      <h2 id="qr-heading">Ready to eat</h2>
+      <p className="lead">Neetu’s homestyle food, packed so you can make it anywhere: hostel, office or on a trip. Every pack has a QR sticker. Scan it to see exactly how much water to add and how long to wait.</p>
+      <div className="ready-list">
+        {readyToEat.map(product => <article key={product.slug} className="ready-card">
+          <div className="ready-card-visual"><ProductVisual product={product} sizes="160px" /></div>
+          <div className="ready-card-body">
+            <h3>{product.name}</h3>
+            <p className="ready-facts"><span><Droplets size={14} aria-hidden="true" />{product.guide!.waterPerPackMl} ml {product.guide!.waterKind} water</span><span><Clock size={14} aria-hidden="true" />{product.guide!.restMinutes} min</span></p>
+            <p className="menu-price">{product.priceLabel}</p>
+            <AddToCart cartIds={product.cartIds} compact />
+            <Link to={`/guide/${product.slug}`} className="guide-link">Open the preparation guide</Link>
+          </div>
+        </article>)}
+      </div>
+    </div>
+    {first && <Reveal className="qr-visual">
       <Tilt className="sticker" max={14}>
         <div className="sticker-inner">
           <Logo size={88} />
-          <p className="sticker-name">Theple</p>
-          {origin && <QrCode value={guideUrl('theple', origin)} label="QR code that opens the Theple guide" className="sticker-qr" />}
-          <p className="sticker-cta">Scan for how to make it</p>
+          <p className="sticker-name">{first.name.replace(/^Ready-to-eat\s*/i, '')}</p>
+          <QrCode value={guideUrl(first.slug, origin)} label={`QR code that opens the ${first.name} guide`} className="sticker-qr" />
+          <p className="sticker-cta">Scan to prepare</p>
         </div>
       </Tilt>
-      <p className="hand qr-caption">try it, point your phone camera here</p>
-    </Reveal>
-    <div className="qr-copy">
-      <p className="hand">on every pack</p>
-      <h2 id="qr-heading">Scan the sticker, follow the guide</h2>
-      <p className="lead">Every Maitri pack has a sticker with a QR code. Scan it with your phone camera to open a short guide for that dish: how to warm it, serve it and store it.</p>
       <ol className="qr-steps">
-        <li><ScanLine size={20} /><span>Open your phone camera and point it at the QR code.</span></li>
-        <li><Sparkles size={20} /><span>Tap the link that appears to open the guide.</span></li>
-        <li><Clock size={20} /><span>Follow the steps. Most take under five minutes.</span></li>
+        <li><ScanLine size={20} aria-hidden="true" /><span>Point your phone camera at the sticker.</span></li>
+        <li><Sparkles size={20} aria-hidden="true" /><span>Tap the link to open the guide.</span></li>
+        <li><Droplets size={20} aria-hidden="true" /><span>Add the water it shows, start the timer, eat.</span></li>
       </ol>
-      <div className="guide-chips">
-        {products.map(product => <Link key={product.slug} to={`/guide/${product.slug}`} className="chip"><img src={`/images/${product.image}-480.webp`} alt="" width="28" height="28" loading="lazy" />{product.name}</Link>)}
-      </div>
-    </div>
+    </Reveal>}
   </section>
 }
 
@@ -198,39 +209,51 @@ export function Story() {
   </section>
 }
 
-/* ---------- Dome gallery: a ring of photos you can spin ---------- */
+/* ---------- Dome gallery: a ring of photos you can spin (a swipe strip on phones) ---------- */
+const galleryItems = products.filter(product => product.image)
 export function DomeGallery() {
   const reduced = useReducedMotion()
+  const compact = useMediaQuery('(max-width: 759px)')
+  const ring = !reduced && !compact
+  const stage = useRef<HTMLDivElement>(null)
   const rotation = useMotionValue(0)
   const spin = useSpring(rotation, { stiffness: 60, damping: 20 })
   const drag = useRef<{ x: number; start: number } | null>(null)
-  const items = [...products, products[0], products[4]].map((product, index) => ({ ...product, key: `${product.slug}-${index}` }))
+  const items = [...galleryItems, ...galleryItems.slice(0, Math.max(0, 8 - galleryItems.length))].map((product, index) => ({ ...product, key: `${product.slug}-${index}` }))
   const step = 360 / items.length
   useEffect(() => {
-    if (reduced) return
-    let frame = 0
-    const loop = () => { if (!drag.current) rotation.set(rotation.get() - 0.06); frame = requestAnimationFrame(loop) }
-    frame = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(frame)
-  }, [reduced, rotation])
+    if (!ring || !stage.current) return
+    let frame = 0, visible = false
+    const loop = () => { if (!drag.current) rotation.set(rotation.get() - 0.06); if (visible) frame = requestAnimationFrame(loop) }
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; cancelAnimationFrame(frame); if (visible) frame = requestAnimationFrame(loop) })
+    observer.observe(stage.current)
+    return () => { observer.disconnect(); cancelAnimationFrame(frame) }
+  }, [ring, rotation])
   const transform = useTransform(spin, value => `translateZ(calc(var(--radius) * -1)) rotateY(${value}deg)`)
   return <section className="dome" aria-labelledby="dome-heading">
     <div className="dome-head">
       <p className="hand hand-light">from the kitchen</p>
       <h2 id="dome-heading">A little of everything</h2>
-      <p className="lead">Drag to spin. Tap a dish to see how to make it.</p>
+      <p className="lead">{ring ? 'Drag to spin through the kitchen.' : 'Swipe through the kitchen.'}</p>
     </div>
-    <div className="dome-stage" data-cursor="Drag"
-      onPointerDown={event => { drag.current = { x: event.clientX, start: rotation.get() }; (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId) }}
-      onPointerMove={event => { if (drag.current) rotation.set(drag.current.start + (event.clientX - drag.current.x) * 0.25) }}
-      onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}>
-      <motion.div className="dome-ring" style={{ transform: reduced ? undefined : transform }}>
-        {items.map((item, index) => <Link key={item.key} to={`/guide/${item.slug}`} className="dome-card" style={{ transform: reduced ? undefined : `rotateY(${index * step}deg) translateZ(var(--radius))` }} draggable={false}>
-          <FoodImage name={item.image} alt={item.alt} sizes="260px" />
-          <span>{item.name}</span>
-        </Link>)}
-      </motion.div>
-    </div>
+    {ring
+      ? <div ref={stage} className="dome-stage" data-cursor="Drag"
+          onPointerDown={event => { drag.current = { x: event.clientX, start: rotation.get() }; (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId) }}
+          onPointerMove={event => { if (drag.current) rotation.set(drag.current.start + (event.clientX - drag.current.x) * 0.25) }}
+          onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}>
+          <motion.div className="dome-ring" style={{ transform }}>
+            {items.map((item, index) => <figure key={item.key} className="dome-card" style={{ transform: `rotateY(${index * step}deg) translateZ(var(--radius))` }}>
+              <FoodImage name={item.image!} alt={item.alt} sizes="240px" />
+              <figcaption>{item.name}</figcaption>
+            </figure>)}
+          </motion.div>
+        </div>
+      : <div className="swipe-strip" tabIndex={0} aria-label="Photos of Maitri dishes, scroll sideways">
+          {galleryItems.map(item => <figure key={item.slug} className="dome-card">
+            <FoodImage name={item.image!} alt={item.alt} sizes="70vw" />
+            <figcaption>{item.name}</figcaption>
+          </figure>)}
+        </div>}
   </section>
 }
 

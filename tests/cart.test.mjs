@@ -66,5 +66,13 @@ test('every menu product links to real cart options and every cart option is on 
   for (const id of linked) assert.ok(cartProducts.some(product => product.id === id), `${id} missing from cart`)
   for (const product of cartProducts) assert.ok(linked.includes(product.id), `${product.id} not on menu`)
   assert.equal(new Set(products.map(product => product.slug)).size, products.length)
-  for (const product of products) assert.ok(product.guide.steps.length >= 2 && productBySlug(product.slug) === product)
+  for (const product of products) assert.ok(productBySlug(product.slug) === product)
+  const ready = products.filter(product => product.guide)
+  assert.ok(ready.length >= 1, 'at least one ready-to-eat guide')
+  for (const product of ready) {
+    assert.equal(product.kind, 'ready')
+    assert.ok(product.guide.waterPerPackMl > 0 && product.guide.restMinutes > 0)
+    assert.ok(product.guide.steps.some(step => step.timerSeconds), `${product.slug} has a timed step`)
+  }
+  for (const product of products.filter(item => !item.guide)) assert.notEqual(product.kind, 'ready')
 })

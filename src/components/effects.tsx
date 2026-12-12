@@ -28,7 +28,7 @@ export function Loader({ quick = false }: { quick?: boolean }) {
   useEffect(() => {
     if (!visible) return
     const started = performance.now()
-    const minimum = reduced ? 0 : quick ? 500 : 1300
+    const minimum = reduced ? 0 : quick ? 400 : 1000
     let loaded = document.readyState === 'complete'
     const onLoad = () => { loaded = true }
     window.addEventListener('load', onLoad)

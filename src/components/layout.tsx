@@ -101,7 +101,7 @@ export function Footer() {
       <nav className="footer-col" aria-label="Footer">
         <h2>Explore</h2>
         {navigation.map(link => <Link key={link.id} to={`/#${link.id}`}>{link.label}</Link>)}
-        <Link to="/guide">All guides</Link>
+        <Link to="/guide">Ready-to-eat guides</Link>
       </nav>
       <div className="footer-col">
         <h2>Order</h2>

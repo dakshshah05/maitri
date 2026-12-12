@@ -4,19 +4,19 @@ import { usePath, useDocumentTitle, useScrollOnRoute } from './router'
 import { Footer, Header } from './components/layout'
 import { Cursor, Loader, useSmoothScroll } from './components/effects'
 import { MenuSection } from './components/MenuBook'
-import { Contact, DishMarquee, DomeGallery, Hero, QrSection, Story, WeekendStack, ZoomStory } from './components/home'
+import { Contact, DishMarquee, DomeGallery, Hero, ReadyToEat, Story, WeekendStack, ZoomStory } from './components/home'
 import { GuidePage, GuidesIndex, NotFound } from './components/guides'
 import { StickersPage } from './components/stickers'
 
 function Home() {
-  useDocumentTitle('Maitri | Homemade with love by Neetu Shah', 'Homemade vegetarian food by Neetu Shah. Theple, sev khamni, mathri, cakes and weekend specials. Order on WhatsApp.')
+  useDocumentTitle('Maitri | Homemade with love by Neetu Shah', 'Homemade vegetarian food by Neetu Shah. Theple, sev khamni, mathri, cakes, ready-to-eat poha and weekend specials. Order on WhatsApp.')
   return <main id="main">
     <Hero />
     <DishMarquee />
     <MenuSection />
+    <ReadyToEat />
     <ZoomStory />
     <WeekendStack />
-    <QrSection />
     <Story />
     <DomeGallery />
     <Contact />

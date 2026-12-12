@@ -6,12 +6,12 @@ Website for Maitri, Neetu Shah’s homemade vegetarian food brand. Built with Re
 
 | Page | Address | What it does |
 | --- | --- | --- |
-| Home | `/` | Hero, flip-book menu (with an “All dishes” grid view), weekend specials, QR explainer, Neetu’s story, gallery, contact |
-| Guide | `/guide/<dish>` | “How to make it at home” steps, storage, tips and a re-order box. QR stickers point here |
-| All guides | `/guide` | Every guide in one place |
-| QR stickers | `/qr-stickers` | Printable round stickers with a QR code for each dish, plus PNG downloads |
+| Home | `/` | Hero, flip-book menu (with an “All dishes” grid view), ready-to-eat products, weekend specials, Neetu’s story, gallery, contact |
+| Ready-to-eat guide | `/guide/<product>` | How much water to add (with a pack calculator), how long to keep it covered (with a timer that buzzes), steps, storage and shelf life. QR stickers point here |
+| All guides | `/guide` | Every ready-to-eat guide |
+| QR stickers | `/qr-stickers` | Printable round stickers with a QR code for each ready-to-eat product, plus PNG downloads |
 
-Guide addresses: `theple`, `paratha`, `sev-khamni`, `mathri`, `cake`, `brownie-tub`, `aloo-pyaaz-sabzi`. Old-style `/how-to-make/<dish>` links also work.
+Only ready-to-eat products have a guide and a sticker. Right now that is **Ready-to-eat Poha** (`/guide/poha`).
 
 ## Printing the QR stickers
 
@@ -35,7 +35,9 @@ npm run build      # outputs dist/
 
 ## Editing content
 
-- **Dishes, prices shown on the menu, guides:** `src/data.ts` (`products`). Each dish has its guide steps, tips and storage notes. Please review the guide text against how Neetu actually packs each product.
+- **Dishes and prices shown on the menu:** `src/data.ts` (`products`).
+- **Adding a ready-to-eat product:** add it to `products` with `kind: 'ready'` and a `guide` (water per pack in ml, resting minutes, steps; give the resting step a `timerSeconds`), plus a cart option in `cart-model.ts`. It then appears in the book, the Ready to eat section, the guides page and the sticker sheet automatically. Without a photo it shows an illustrated Maitri pack.
+- **Poha quantities:** 150 ml boiling water a pack and 5 minutes covered are placeholders. Confirm them with Neetu and edit the `poha` entry.
 - **Cart prices and options:** `src/cart-model.ts` (`cartProducts`). Keep these in step with `priceLabel` in `data.ts`. A test fails if a menu dish points at a cart option that doesn’t exist.
 - **Phone, WhatsApp, Instagram:** `business` in `src/data.ts`.
 - **Logo:** source in `brand/maitri-logo-original.webp`. Run `node scripts/prepare-logo.mjs` to regenerate the cut-out logo sizes, favicon, app icon and share image.

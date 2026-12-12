@@ -6,7 +6,8 @@ import { AddToCart } from '../cart'
 import { business, products, whatsappUrl } from '../data'
 import type { Product } from '../data'
 import { Link, useMediaQuery } from '../router'
-import { FoodImage, Logo, VegMark } from './layout'
+import { Logo, VegMark } from './layout'
+import { ProductVisual } from './PackArt'
 import { Tilt } from './effects'
 
 type Page =
@@ -18,12 +19,15 @@ type Page =
   | { kind: 'back' }
 
 const everyday = products.filter(product => product.kind === 'everyday')
+const ready = products.filter(product => product.kind === 'ready')
 const weekend = products.filter(product => product.kind === 'weekend')
 /** Even number of pages so every leaf has a front and a back in spread view. */
 const pages: Page[] = [
   { kind: 'cover' },
   { kind: 'contents' },
   ...everyday.map(product => ({ kind: 'product', product }) as Page),
+  { kind: 'divider', title: 'Ready to eat', text: 'Homemade, packed to travel. Add hot water, wait a few minutes, eat. Every pack has a QR sticker with the exact steps.' },
+  ...ready.map(product => ({ kind: 'product', product }) as Page),
   { kind: 'divider', title: 'Weekend specials', text: 'Made in small batches on Saturdays and Sundays. Order early, they go quickly.' },
   ...weekend.map(product => ({ kind: 'product', product }) as Page),
   { kind: 'order' },
@@ -63,18 +67,18 @@ function PageContent({ page, index, go }: { page: Page; index: number; go: (page
         <span className="divider-ornament" aria-hidden="true">❦</span>
         <h3 className="page-title">{page.title}</h3>
         <p>{page.text}</p>
-        <p className="hand">limited every weekend</p>
+        <p className="hand">{page.title === 'Ready to eat' ? 'just add hot water' : 'limited every weekend'}</p>
       </div></PageShell>
     case 'product': {
       const { product } = page
       return <PageShell number={index}><article className="menu-page" aria-label={product.name}>
-        <figure className="taped-photo"><FoodImage name={product.image} alt={product.alt} sizes="(max-width: 900px) 80vw, 420px" /><span className="tape" aria-hidden="true" /></figure>
+        <figure className="taped-photo"><ProductVisual product={product} sizes="(max-width: 900px) 80vw, 420px" /><span className="tape" aria-hidden="true" /></figure>
         <p className="hand menu-note">{product.note}</p>
         <h3 className="menu-name">{product.name}</h3>
         <p className="menu-desc">{product.description}</p>
         <p className="menu-price">{product.regularPrice && <s aria-label={`Regular price ${product.regularPrice}`}>{product.regularPrice}</s>}{product.priceLabel}</p>
         <AddToCart cartIds={product.cartIds} compact />
-        <Link to={`/guide/${product.slug}`} className="guide-link">How to make it at home</Link>
+        {product.guide && <Link to={`/guide/${product.slug}`} className="guide-link">How to prepare it ({product.guide.waterPerPackMl} ml water, {product.guide.restMinutes} min)</Link>}
       </article></PageShell>
     }
     case 'order':
@@ -171,14 +175,14 @@ function Book() {
 function MenuGrid() {
   return <div className="bento">
     {products.map((product, index) => <Tilt key={product.slug} className={`bento-card bento-${index}`} max={6}>
-      <div className="bento-photo"><FoodImage name={product.image} alt={product.alt} sizes="(max-width: 700px) 92vw, 420px" /></div>
+      <div className="bento-photo"><ProductVisual product={product} sizes="(max-width: 700px) 92vw, 420px" /></div>
       <div className="bento-body">
         <p className="hand">{product.note}</p>
         <h3>{product.name}</h3>
         <p className="menu-desc">{product.description}</p>
         <p className="menu-price">{product.regularPrice && <s aria-label={`Regular price ${product.regularPrice}`}>{product.regularPrice}</s>}{product.priceLabel}</p>
         <AddToCart cartIds={product.cartIds} />
-        <Link to={`/guide/${product.slug}`} className="guide-link">How to make it at home</Link>
+        {product.guide && <Link to={`/guide/${product.slug}`} className="guide-link">How to prepare it</Link>}
       </div>
     </Tilt>)}
   </div>

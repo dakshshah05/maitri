@@ -143,7 +143,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                 const slug = slugFor(line.id)
                 const image = products.find(item => item.slug === slug)?.image
                 return <motion.article layout className="cart-line" key={line.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24, height: 0, marginBottom: 0, paddingBlock: 0 }}>
-                  {image && <img src={`/images/${image}-480.webp`} alt="" width="64" height="64" />}
+                  <img className={image ? '' : 'is-logo'} src={image ? `/images/${image}-480.webp` : '/images/logo-160.webp'} alt="" width="64" height="64" />
                   <div className="cart-line-body">
                     <div className="cart-line-top"><div><h3>{product.name}</h3><p>{product.option}{product.price !== null ? ` · ${product.pricing === 'from' ? 'from ' : ''}${currency(product.price)} each` : ''}</p></div><strong>{linePrice(product, line.quantity)}</strong></div>
                     <div className="cart-line-actions">
@@ -161,8 +161,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           </div>
           <footer className="cart-summary">
             {hasFixed(lines) && <div className="subtotal"><span>Subtotal</span><motion.strong key={subtotal} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{currency(subtotal)}</motion.strong></div>}
-            {hasUnpriced(lines) && <p className="fine">{hasFixed(lines) ? 'Subtotal leaves out items whose final price Neetu confirms (cake and sabzi).' : 'Neetu will confirm the price on WhatsApp.'}</p>}
-            <p className="fine">Neetu confirms availability and the final total on WhatsApp. No payment is taken here.</p>
+            <p className="fine">{hasUnpriced(lines) && hasFixed(lines) ? 'Subtotal leaves out items priced on WhatsApp. ' : ''}Neetu confirms availability and the final total on WhatsApp. No payment is taken here.</p>
             <a className="btn btn-primary btn-block" href={whatsappUrl(cartMessage(lines, note, name))} target="_blank" rel="noopener noreferrer"><MessageCircle size={19} />Send order on WhatsApp</a>
             <div className="cart-secondary">
               <button className="text-btn" type="button" onClick={() => setOpen(false)}>Keep browsing</button>

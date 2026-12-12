@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Download, Printer } from 'lucide-react'
-import { products } from '../data'
+import { readyToEat, shortName } from '../data'
 import { useDocumentTitle } from '../router'
 import { Logo } from './layout'
 import { QrCode, guideUrl, qrPng } from './QrCode'
@@ -22,7 +22,7 @@ export function StickersPage() {
   return <main id="main" className="stickers-page">
     <header className="stickers-head no-print">
       <h1>QR stickers</h1>
-      <p className="lead">Print these and stick one on each pack. Scanning a sticker opens the “how to make” guide for that dish.</p>
+      <p className="lead">Print these and stick one on each ready-to-eat pack. Scanning a sticker opens that product’s guide: how much water to add and how long to wait.</p>
       <div className="sticker-controls">
         <label>Website address<input value={origin} onChange={event => setOrigin(event.target.value)} spellCheck={false} inputMode="url" aria-invalid={!validBase} /></label>
         <label>Sticker size<select value={size} onChange={event => setSize(Number(event.target.value))}>{[4, 5, 6, 7, 8].map(cm => <option key={cm} value={cm}>{cm} cm</option>)}</select></label>
@@ -33,11 +33,11 @@ export function StickersPage() {
       <p className="fine">Use your live website address (for example https://tasteofmaitri.com) before printing, so the codes keep working. Codes from a local preview address only work on this computer.</p>
     </header>
     <div className="sticker-sheet" style={{ '--sticker': `${size}cm` } as React.CSSProperties}>
-      {products.flatMap(product => Array.from({ length: copies }, (_, copy) => <div className="print-sticker" key={`${product.slug}-${copy}`}>
+      {readyToEat.flatMap(product => Array.from({ length: copies }, (_, copy) => <div className="print-sticker" key={`${product.slug}-${copy}`}>
         <Logo size={120} />
-        <p className="print-sticker-name">{product.name}</p>
+        <p className="print-sticker-name">{shortName(product)}</p>
         {validBase && <QrCode value={guideUrl(product.slug, base)} label={`QR code for the ${product.name} guide`} className="print-sticker-qr" />}
-        <p className="print-sticker-cta">Scan for how to make it</p>
+        <p className="print-sticker-cta">Scan to prepare</p>
         {copy === 0 && <button type="button" className="text-btn no-print" onClick={() => download(product.slug)} disabled={!validBase}><Download size={14} />PNG</button>}
       </div>))}
     </div>

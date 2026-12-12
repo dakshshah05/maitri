@@ -14,6 +14,7 @@ export const cartProducts: CartProduct[] = [
   { id: 'khamni', name: 'Sev Khamni', option: '250 g box', unit: 'box(es), 250 g each', price: 100, pricing: 'fixed' },
   { id: 'paratha', name: 'Plain Paratha', option: 'Piece', unit: 'piece(s)', price: 20, pricing: 'fixed' },
   { id: 'mathri', name: 'Mathri', option: '1 kg', unit: 'kg', price: 450, pricing: 'fixed' },
+  { id: 'poha', name: 'Ready-to-eat Poha', option: 'Pack', unit: 'pack(s)', price: null, pricing: 'ask' },
   { id: 'brownie-single', name: 'Brownie Tub', option: 'Weekend single tub', unit: 'single-tub offer(s)', price: 550, pricing: 'fixed' },
   { id: 'brownie-double', name: 'Brownie Tub', option: 'Weekend double tub', unit: 'double-tub offer(s), 2 tubs each', price: 1000, pricing: 'fixed' },
   { id: 'sabzi', name: 'Aloo Pyaaz Sabzi', option: 'Portion size & price to confirm', unit: 'requested portion(s), size to confirm', price: null, pricing: 'ask' },
