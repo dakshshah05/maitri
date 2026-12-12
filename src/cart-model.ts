@@ -36,9 +36,10 @@ export function readCart(value: string | null): CartLine[] {
   } catch { return [] }
 }
 
-export type CartAction = { type: 'add' | 'set'; id: string; quantity: number } | { type: 'remove'; id: string } | { type: 'clear' }
+export type CartAction = { type: 'add' | 'set'; id: string; quantity: number } | { type: 'remove'; id: string } | { type: 'clear' } | { type: 'replace'; lines: CartLine[] }
 export function cartReducer(lines: CartLine[], action: CartAction): CartLine[] {
   if (action.type === 'clear') return []
+  if (action.type === 'replace') return action.lines
   if (action.type === 'remove') return lines.filter(line => line.id !== action.id)
   if (!productFor(action.id) || !validQuantity(action.quantity)) return lines
   const existing = lines.find(line => line.id === action.id)
@@ -53,7 +54,11 @@ export function linePrice(product: CartProduct, quantity: number) {
   if (product.pricing === 'ask') return 'Price to confirm'
   return `${product.pricing === 'from' ? 'From ' : ''}${currency((product.price ?? 0) * quantity)}`
 }
-export function cartMessage(lines: CartLine[], note = '') {
+export const cartUnits = (lines: CartLine[]) => lines.reduce((sum, line) => sum + line.quantity, 0)
+export const hasUnpriced = (lines: CartLine[]) => lines.some(line => productFor(line.id)?.pricing !== 'fixed')
+export const hasFixed = (lines: CartLine[]) => lines.some(line => productFor(line.id)?.pricing === 'fixed')
+
+export function cartMessage(lines: CartLine[], note = '', name = '') {
   const entries = lines.flatMap(line => {
     const product = productFor(line.id)
     if (!product || !validQuantity(line.quantity)) return []
@@ -64,6 +69,7 @@ export function cartMessage(lines: CartLine[], note = '') {
   const unpriced = lines.some(line => productFor(line.id)?.pricing !== 'fixed')
   return [
     'Hi Neetu, I’d like to enquire about this order from Maitri:',
+    ...(name.trim() ? [`Name: ${name.trim().slice(0, 80)}`] : []),
     '', ...entries, '',
     ...(fixed ? [`Priced items subtotal: ${currency(pricedSubtotal(lines))}${unpriced ? ' (excludes items needing a final price)' : ''}.`] : []),
     ...(note.trim() ? [`Note: ${note.trim().slice(0, 500)}`] : []),

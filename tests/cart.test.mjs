@@ -1,7 +1,7 @@
 import { URL } from 'node:url'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cartReducer, cartMessage, readCart, pricedSubtotal, cartProducts } from '../src/cart-model.ts'
+import { cartReducer, cartMessage, readCart, pricedSubtotal, cartProducts, cartUnits, hasUnpriced, hasFixed } from '../src/cart-model.ts'
 import { whatsappUrl } from '../src/data.ts'
 
 test('two Theple vacuum packs retain quantity and exact price in WhatsApp URL', () => {
@@ -44,4 +44,27 @@ test('empty cart cannot create an order and unknown prices do not create a zero 
   const message = cartMessage([{ id:'sabzi', quantity:1 }])
   assert.doesNotMatch(message, /subtotal|₹0/)
   assert.match(message, /Price to confirm/)
+})
+test('customer name is included and helpers count units correctly', () => {
+  const lines = [{ id: 'mathri', quantity: 3 }, { id: 'cake', quantity: 1 }]
+  const message = cartMessage(lines, '', '  Riya  ')
+  assert.match(message, /^Hi Neetu.*\nName: Riya\n/)
+  assert.equal(cartUnits(lines), 4)
+  assert.equal(pricedSubtotal(lines), 1350)
+  assert.equal(hasUnpriced(lines), true)
+  assert.equal(hasFixed([{ id: 'sabzi', quantity: 1 }]), false)
+})
+test('adding past the 99 limit caps the quantity instead of overflowing', () => {
+  let lines = cartReducer([], { type: 'add', id: 'paratha', quantity: 98 })
+  lines = cartReducer(lines, { type: 'add', id: 'paratha', quantity: 5 })
+  assert.deepEqual(lines, [{ id: 'paratha', quantity: 99 }])
+  assert.equal(pricedSubtotal(lines), 1980)
+})
+test('every menu product links to real cart options and every cart option is on the menu', async () => {
+  const { products, productBySlug } = await import('../src/data.ts')
+  const linked = products.flatMap(product => product.cartIds)
+  for (const id of linked) assert.ok(cartProducts.some(product => product.id === id), `${id} missing from cart`)
+  for (const product of cartProducts) assert.ok(linked.includes(product.id), `${product.id} not on menu`)
+  assert.equal(new Set(products.map(product => product.slug)).size, products.length)
+  for (const product of products) assert.ok(product.guide.steps.length >= 2 && productBySlug(product.slug) === product)
 })

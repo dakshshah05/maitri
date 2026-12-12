@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client'
 import '@fontsource-variable/fraunces'
 import '@fontsource-variable/fraunces/wght-italic.css'
 import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/caveat'
+import 'lenis/dist/lenis.css'
 import App from './App'
 import './styles.css'
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>)
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>)

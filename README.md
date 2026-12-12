@@ -1,72 +1,63 @@
-# Maitri
+# Maitri — Homemade with love
 
-A single-page React website for Neetu Shah’s homemade vegetarian food brand. Built with Vite, TypeScript, Tailwind CSS, Motion for React, and Lucide icons. The site is static and requires no API keys, environment variables, accounts, or backend.
+Website for Maitri, Neetu Shah’s homemade vegetarian food brand. Built with React 19, Vite, TypeScript and Motion. It is a static site: no backend, accounts or API keys. Orders are sent to Neetu as a prefilled WhatsApp message.
+
+## What’s on the site
+
+| Page | Address | What it does |
+| --- | --- | --- |
+| Home | `/` | Hero, flip-book menu (with an “All dishes” grid view), weekend specials, QR explainer, Neetu’s story, gallery, contact |
+| Guide | `/guide/<dish>` | “How to make it at home” steps, storage, tips and a re-order box. QR stickers point here |
+| All guides | `/guide` | Every guide in one place |
+| QR stickers | `/qr-stickers` | Printable round stickers with a QR code for each dish, plus PNG downloads |
+
+Guide addresses: `theple`, `paratha`, `sev-khamni`, `mathri`, `cake`, `brownie-tub`, `aloo-pyaaz-sabzi`. Old-style `/how-to-make/<dish>` links also work.
+
+## Printing the QR stickers
+
+1. Deploy the site and open `https://<your-domain>/qr-stickers`.
+2. Check the **Website address** box shows your live domain. Codes made on `localhost` only work on your own computer.
+3. Pick a size (5–6 cm works well) and number of copies, then **Print stickers**. Or download a PNG per dish for a print shop.
+
+Each code opens `/guide/<dish>?src=qr`, which greets the customer with a thank-you note.
 
 ## Run locally
 
-Use Node.js 22.12+ (tested with Node 24) and npm.
+Node.js 22.12+ and npm.
 
 ```sh
 npm ci
-npm run dev
-```
-
-```sh
-npm test
+npm run dev        # http://127.0.0.1:5173
+npm test           # cart maths and menu/cart consistency
 npm run lint
-npm run typecheck
-npm run build
-npm run preview
+npm run build      # outputs dist/
 ```
 
-## Edit the site
+## Editing content
 
-- `src/data.ts`: business contact details, regular menu, weekend options, image names, navigation, and WhatsApp messages.
-- `src/cart-model.ts`: orderable options, unit prices, quantity validation, cart calculations, and combined WhatsApp messages. Update this alongside menu display prices when pricing changes.
-- `src/cart.tsx` and `src/cart-context.ts`: quantity controls, persistent cart, accessible native dialog, and optional order notes.
-- `src/components.tsx`: reusable navigation, menu cards, special cards, image and WhatsApp links, footer.
-- `src/App.tsx`: page composition and hero motion.
-- `src/styles.css`: warm cream/leaf green tokens, responsive layouts, paper texture, focus styles, and motion fallbacks. Tailwind is available for common utilities.
-- `public/images`: optimized local WebP assets in 480, 800, and 1280 px widths. Fonts are bundled locally through Fontsource.
-- `index.html`: title, description and sharing metadata. Set an absolute `og:image`, `og:url`, and canonical link once the final production domain is known. No canonical is guessed.
-
-WhatsApp actions open a prefilled enquiry in a new tab; the visitor reviews and sends it. No message is sent by the site. The regular brownie price is shown only alongside the single-tub weekend price. Customers select quantities, add any product to their cart, and send a combined WhatsApp enquiry. No payment or invented availability is included.
-
-## Design and assets
-
-The editorial direction combines Fraunces and DM Sans, a paper-toned hero mat, a bento menu, and terracotta/green weekend features. The supplied `Maitri Homemade Bakes & Bites.png` is retained in the repository. The About section features the supplied `Neetu.jpeg` portrait of Neetu Shah, owner and chef, served as optimized responsive WebP images. The navigation uses a typographic wordmark to remain legible at small sizes.
-
-No thali photograph was supplied. Eight illustrative AI-generated food photographs (hero thali, Theple, cake, sev khamni, plain paratha, mathri, brownie tub, and aloo pyaaz sabzi) were created for this implementation. These are visual representations, not documentary photos of Neetu’s actual products. Replace them with business photography when available. The hero caption labels the thali as serving inspiration; it is not offered as a menu item. Plain Paratha and Mathri now have matching generated product photos.
-
-To replace imagery, put `hero.png`, `brownie.png`, `sabzi.png`, `theple.png`, `cake.png`, `khamni.png`, `paratha.png`, and `mathri.png` in a source directory, then run:
-
-```sh
-node scripts/prepare-images.mjs path/to/source-directory
-```
-
-The optimized images are committed, so this step is unnecessary for ordinary builds.
-
-## Accessibility and motion
-
-Native section links, a skip link, visible focus, descriptive enquiry labels, a labeled vegetarian symbol, and 44 px action targets are included. Mobile navigation preserves toggle focus and closes on Escape or destination selection. Destination selection moves focus to its section.
-
-The weekend stack is enabled only on wide, tall viewports. Keyboard focus returns it to ordinary flow so links cannot be hidden beneath the next card. Smaller viewports, reduced motion, and short desktop screens use normal document flow. Reduced motion disables entrance motion, parallax, hover zoom, transitions, and sticky stacking; coarse pointers disable hero translation. Content is visible before animation initialization.
-
-## Deploy to Vercel
-
-1. Import `dakshshah05/maitri` from GitHub into Vercel.
-2. Select the **Vite** framework preset.
-3. Install with `npm ci`, build with `npm run build`, and use `dist` as the output directory.
-4. Deploy without environment variables. Update sharing and canonical metadata after choosing the public domain.
-
-No deployment has been created automatically; the repository is prepared for the owner to deploy.
-
-## Verification
-
-See `VERIFICATION.md` for the completed checks and environment limitations.
+- **Dishes, prices shown on the menu, guides:** `src/data.ts` (`products`). Each dish has its guide steps, tips and storage notes. Please review the guide text against how Neetu actually packs each product.
+- **Cart prices and options:** `src/cart-model.ts` (`cartProducts`). Keep these in step with `priceLabel` in `data.ts`. A test fails if a menu dish points at a cart option that doesn’t exist.
+- **Phone, WhatsApp, Instagram:** `business` in `src/data.ts`.
+- **Logo:** source in `brand/maitri-logo-original.webp`. Run `node scripts/prepare-logo.mjs` to regenerate the cut-out logo sizes, favicon, app icon and share image.
+- **Food photos:** `node scripts/prepare-images.mjs <folder>` with `hero.png`, `theple.png`, etc. The current food photos are AI-generated illustrations. Replace them with real product photos when available.
 
 ## Cart behaviour
 
-Theple has separate piece and vacuum-pack options. Sev Khamni uses 250 g boxes, Mathri uses kilograms, and each double-brownie offer contains two tubs. Quantity is a whole number from 1 to 99 per option. Repeated additions merge the same option. Items and quantities are saved locally on the customer’s browser; malformed saved data is ignored, and the cart remains usable if storage is blocked.
+- Quantities are whole numbers from 1 to 99 per option. Adding more than 99 caps at 99.
+- The cart is saved in the browser (and synced across tabs). Bad saved data is ignored.
+- Subtotal includes only fixed-price items. Cake (“from ₹300”) and sabzi (price on WhatsApp) are listed but left out of the subtotal, and the message says so.
+- The WhatsApp message lists each item, quantity, line price, subtotal, the customer’s name and note. Nothing is charged on the site.
 
-The cart supports quantity changes, removal, an empty state, and an optional note. The native dialog traps keyboard focus, closes on Escape, and restores focus to the cart trigger. WhatsApp includes product names, quantities, units, line prices, and the note. The priced-items subtotal excludes cake (starting price only) and sabzi (price/portion size to confirm). All orders remain enquiries until Neetu confirms. General WhatsApp links include current cart items when the cart is populated.
+## Design
+
+Colours come from the logo: kumkum maroon `#7E1A1F`, wine `#3B0A0F`, cream `#FBF2E2`, haldi gold `#C8922F`, with leaf green only for the veg mark. Type is Fraunces (headings), DM Sans (text) and Caveat for Neetu’s handwritten notes.
+
+Effects: logo loader, cursor ring with a gold trail (mouse only), magnetic buttons, word-by-word headline reveal, layered hero parallax with 3D tilt, infinite dish marquee, 3D page-turning menu book, tilt cards in a bento grid, scroll zoom, stacked weekend cards, parallax story, a draggable 3D photo ring, glass header and cart drawer. Everything respects “reduce motion” settings, and touch devices get native scrolling with swipe-to-turn pages.
+
+## Deploying
+
+**Vercel:** import the GitHub repo, choose the Vite preset, build `npm run build`, output `dist`. `vercel.json` sends every page address to the app so QR links work.
+
+**Netlify:** same build settings. `public/_redirects` handles page addresses.
+
+After choosing a domain, add `<link rel="canonical">` and an absolute `og:url` / `og:image` in `index.html`.

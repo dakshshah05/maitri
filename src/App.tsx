@@ -1,15 +1,49 @@
+import { MotionConfig } from 'motion/react'
 import { CartProvider } from './cart'
-import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { useRef } from 'react'
-import { Phone, Flower2 } from 'lucide-react'
-import { assets, business, menuItems, specials } from './data'
-import { FoodImage, Footer, Header, MenuCard, Reveal, SpecialCard, VegMark, WhatsAppLink } from './components'
+import { usePath, useDocumentTitle, useScrollOnRoute } from './router'
+import { Footer, Header } from './components/layout'
+import { Cursor, Loader, useSmoothScroll } from './components/effects'
+import { MenuSection } from './components/MenuBook'
+import { Contact, DishMarquee, DomeGallery, Hero, QrSection, Story, WeekendStack, ZoomStory } from './components/home'
+import { GuidePage, GuidesIndex, NotFound } from './components/guides'
+import { StickersPage } from './components/stickers'
 
-function Hero() {
-  const ref = useRef<HTMLElement>(null)
-  const reduced = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], [0, 24])
-  return <section id="home" tabIndex={-1} ref={ref} className="hero shell" aria-labelledby="hero-heading"><div className="hero-copy"><motion.div initial={false} animate={reduced ? {} : { y: [12, 0] }} transition={{ duration: 0.5 }}><div className="hero-kicker"><span className="short-rule"/>FROM NEETU’S KITCHEN</div><h1 id="hero-heading">Homemade<br/><em>vegetarian</em><br/>food<span className="heading-dot">.</span></h1><p>Theple, sev khamni, cakes, and weekend specials made by Neetu Shah.</p><div className="hero-actions"><a className="button button-green" href="#menu">View Menu</a><WhatsAppLink className="hero-whatsapp"/></div><VegMark/></motion.div></div><div className="hero-visual"><div className="hero-backing"/><motion.figure className="hero-frame" style={{ y: reduced ? 0 : y }}><motion.div className="hero-image" initial={false} animate={reduced ? {} : { scale: [1.05, 1] }} transition={{ duration: 0.8 }}><FoodImage name={assets.hero} alt="A Gujarati thali with Theple, rice and bowls of vegetarian dishes" priority/></motion.div><figcaption>A little taste of home.<span>Serving inspiration · see menu below</span></figcaption></motion.figure><div className="hero-seal"><Flower2 size={27} strokeWidth={1.2}/><span>HOMEMADE<br/>WITH LOVE</span></div></div></section>
+function Home() {
+  useDocumentTitle('Maitri | Homemade with love by Neetu Shah', 'Homemade vegetarian food by Neetu Shah. Theple, sev khamni, mathri, cakes and weekend specials. Order on WhatsApp.')
+  return <main id="main">
+    <Hero />
+    <DishMarquee />
+    <MenuSection />
+    <ZoomStory />
+    <WeekendStack />
+    <QrSection />
+    <Story />
+    <DomeGallery />
+    <Contact />
+  </main>
 }
-export default function App() { return <CartProvider><MotionConfig reducedMotion="user"><a className="skip-link" href="#menu">Skip to menu</a><Header/><main><Hero/><div className="intro-strip shell"><span>Sweet bakes.</span><Flower2 aria-hidden="true"/><span>Savoury bites.</span><Flower2 aria-hidden="true"/><span>All at Maitri.</span></div><section id="menu" tabIndex={-1} className="section shell" aria-labelledby="menu-heading"><Reveal><div className="section-heading"><div><span className="eyebrow">THE EVERYDAY MENU</span><h2 id="menu-heading">Good food. <em>Simple joys.</em></h2></div><p>Choose your favourites.<br/>Add to cart, then enquire on WhatsApp.</p></div><div className="menu-grid">{menuItems.map(item => <MenuCard key={item.name} item={item}/>)}</div><div className="menu-footnote"><VegMark/><p>Made at home. Enquire with Neetu for availability.</p></div></Reveal></section><section id="weekend-specials" tabIndex={-1} className="weekend-section" aria-labelledby="specials-heading"><div className="shell"><Reveal><div className="section-heading"><div><span className="eyebrow">SOMETHING TO LOOK FORWARD TO</span><h2 id="specials-heading">Weekends, <em>made special.</em></h2></div><Flower2 className="section-flower" size={54} strokeWidth={1}/></div></Reveal><div className="special-stack">{specials.map(special => <SpecialCard special={special} key={special.id}/>)}</div></div></section><section id="about" tabIndex={-1} className="section shell about-section" aria-labelledby="about-heading"><Reveal className="about-art about-portrait"><figure><img src={assets.owner.src} srcSet={assets.owner.srcSet} sizes="(max-width: 700px) 85vw, 400px" alt="Neetu Shah, owner and chef of Maitri" width={assets.owner.width} height={assets.owner.height} loading="lazy" decoding="async"/><figcaption><span>Neetu Shah</span><span>Owner &amp; chef</span></figcaption></figure></Reveal><Reveal className="about-copy"><span className="eyebrow">THE PERSON BEHIND THE FOOD</span><h2 id="about-heading">About <em>Maitri.</em></h2><p>Meet Neetu Shah, the owner and chef behind Maitri. Her kitchen brings you homemade vegetarian food. From everyday snacks and breads to cakes and weekend specials, there’s a little something for your table.</p><p className="signature">Neetu Shah<span>OWNER & CHEF, MAITRI</span></p><VegMark/></Reveal></section><section id="contact" tabIndex={-1} className="contact-section" aria-labelledby="contact-heading"><Reveal className="shell contact-inner"><div><span className="eyebrow">LET’S TALK FOOD</span><h2 id="contact-heading">Something caught<br/><em>your eye?</em></h2><p>Message Neetu to ask about the menu,<br/>prices, and what’s available.</p></div><div className="contact-actions"><span className="contact-name">Neetu Shah</span><a className="phone-link" href={business.telephone}><Phone size={22} strokeWidth={1.5}/>{business.phone}</a><WhatsAppLink className="button button-cream"/><span className="contact-note">Your next homemade favourite starts here.</span></div></Reveal><Footer/></section></main></MotionConfig></CartProvider> }
+
+function Route({ path }: { path: string }) {
+  if (path === '/') return <Home />
+  if (path === '/guide' || path === '/how-to-make') return <GuidesIndex />
+  const guide = path.match(/^\/(?:guide|how-to-make)\/([a-z0-9-]+)$/)
+  if (guide) return <GuidePage slug={guide[1]} />
+  if (path === '/qr-stickers') return <StickersPage />
+  return <NotFound />
+}
+
+export default function App() {
+  const path = usePath()
+  useSmoothScroll()
+  useScrollOnRoute(path)
+  return <CartProvider>
+    <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <Loader quick={path !== '/'} />
+      <Cursor />
+      <Header />
+      <Route key={path} path={path} />
+      <Footer />
+    </MotionConfig>
+  </CartProvider>
+}

@@ -11,4 +11,3 @@ for (const name of ['hero', 'brownie', 'sabzi', 'theple', 'cake', 'khamni', 'par
     await sharp(resolve(source, `${name}.png`)).resize({ width }).webp({ quality: 82 }).toFile(`public/images/${name}-${width}.webp`)
   }
 }
-await sharp('Maitri Homemade Bakes & Bites.png').resize({ width: 700 }).webp({ quality: 85 }).toFile('public/images/brand.webp')
