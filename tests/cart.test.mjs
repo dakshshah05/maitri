@@ -25,7 +25,7 @@ test('every product is represented; quote-only and starting prices do not masque
   const lines = cartProducts.map(product => ({ id: product.id, quantity: 2 }))
   const message = cartMessage(lines, 'Please confirm cake options.')
   assert.equal(pricedSubtotal(lines), 4310)
-  assert.match(message, /Cake — 2 cake\(s\) — From ₹600/)
+  assert.doesNotMatch(message, /Cake/)
   assert.match(message, /Aloo Pyaaz Sabzi — 2 requested portion\(s\), size to confirm — Price to confirm/)
   assert.match(message, /2 double-tub offer\(s\), 2 tubs each — ₹2,000/)
   assert.match(message, /excludes items needing a final price/)
@@ -46,7 +46,7 @@ test('empty cart cannot create an order and unknown prices do not create a zero 
   assert.match(message, /Price to confirm/)
 })
 test('customer name is included and helpers count units correctly', () => {
-  const lines = [{ id: 'mathri', quantity: 3 }, { id: 'cake', quantity: 1 }]
+  const lines = [{ id: 'mathri', quantity: 3 }, { id: 'sabzi', quantity: 1 }]
   const message = cartMessage(lines, '', '  Riya  ')
   assert.match(message, /^Hi Neetu.*\nName: Riya\n/)
   assert.equal(cartUnits(lines), 4)
@@ -67,6 +67,7 @@ test('every menu product links to real cart options and every cart option is on 
   for (const product of cartProducts) assert.ok(linked.includes(product.id), `${product.id} not on menu`)
   assert.equal(new Set(products.map(product => product.slug)).size, products.length)
   for (const product of products) assert.ok(productBySlug(product.slug) === product)
+  for (const product of products) assert.ok(product.cartIds.length > 0 || product.designer, `${product.slug} can be ordered`)
   const ready = products.filter(product => product.guide)
   assert.ok(ready.length >= 1, 'at least one ready-to-eat guide')
   for (const product of ready) {

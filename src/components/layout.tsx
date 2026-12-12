@@ -68,7 +68,7 @@ export function Header() {
       <div className="header-pill">
         <Link to="/" className="brand-link" aria-label="Maitri home"><Logo size={52} /><span className="brand-name">Maitri</span></Link>
         <nav className="desktop-nav" aria-label="Main">
-          {navigation.map(link => <Link key={link.id} to={`/#${link.id}`} aria-current={onHome && active === link.id ? 'location' : undefined}>{link.label}</Link>)}
+          {navigation.map(link => <Link key={link.id} to={link.href ?? `/#${link.id}`} aria-current={link.href ? (path === link.href ? 'page' : undefined) : onHome && active === link.id ? 'location' : undefined}>{link.label}</Link>)}
         </nav>
         <div className="header-actions">
           <CartButton />
@@ -81,7 +81,7 @@ export function Header() {
         <button className="overlay-close icon-btn" type="button" aria-label="Close navigation" onClick={() => setOpen(false)}><X /></button>
         <nav aria-label="Mobile">
           {[{ id: 'home', label: 'Home' }, ...navigation].map((link, index) => <motion.div key={link.id} className="overlay-link-wrap" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 + index * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-            <Link to={link.id === 'home' ? '/' : `/#${link.id}`} className="overlay-link" onClick={() => setOpen(false)}>{link.label}</Link>
+            <Link to={link.id === 'home' ? '/' : 'href' in link && link.href ? link.href : `/#${link.id}`} className="overlay-link" onClick={() => setOpen(false)}>{link.label}</Link>
           </motion.div>)}
         </nav>
         <motion.div className="overlay-foot" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
@@ -100,7 +100,7 @@ export function Footer() {
       <div className="footer-brand"><Logo size={120} /><p>Homemade vegetarian food from Neetu Shah’s kitchen. Cakes, snacks and ready-to-eat favourites, made fresh.</p></div>
       <nav className="footer-col" aria-label="Footer">
         <h2>Explore</h2>
-        {navigation.map(link => <Link key={link.id} to={`/#${link.id}`}>{link.label}</Link>)}
+        {navigation.map(link => <Link key={link.id} to={link.href ?? `/#${link.id}`}>{link.label}</Link>)}
         <Link to="/guide">Ready-to-eat guides</Link>
       </nav>
       <div className="footer-col">

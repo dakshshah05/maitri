@@ -9,13 +9,14 @@ export const business = {
   instagramHandle: '@tasteofmaitri',
 } as const
 
-export const navigation = [
+export const navigation: readonly { id: string; label: string; href?: string }[] = [
   { id: 'menu', label: 'Menu' },
+  { id: 'cake', label: 'Cakes', href: '/cake' },
   { id: 'ready-to-eat', label: 'Ready to eat' },
   { id: 'weekend', label: 'Weekend' },
   { id: 'story', label: 'Our story' },
   { id: 'contact', label: 'Contact' },
-] as const
+]
 
 export const messages = {
   general: 'Hi Neetu, I’d like to order from Maitri. Could you help me with availability?',
@@ -69,6 +70,8 @@ export interface Product {
   kind: 'everyday' | 'ready' | 'weekend'
   /** Orderable options; ids match cart-model.ts. */
   cartIds: string[]
+  /** Products priced by a designer page instead of fixed options (custom cakes). */
+  designer?: string
   /** Only ready-to-eat products have a guide (and a QR sticker). */
   guide?: Guide
 }
@@ -95,9 +98,9 @@ export const products: Product[] = [
     priceLabel: '₹450 a kg', image: 'mathri', alt: 'Golden crisp mathri in a ceramic bowl', kind: 'everyday', cartIds: ['mathri'],
   },
   {
-    slug: 'cake', name: 'Cake', note: 'made to order, just ask',
-    description: 'Soft homemade cakes for birthdays, celebrations or no reason at all. Tell Neetu the flavour and size you want.',
-    priceLabel: 'From ₹300', image: 'cake', alt: 'Chocolate cake with a glossy chocolate finish', kind: 'everyday', cartIds: ['cake'],
+    slug: 'cake', name: 'Custom Cake', note: 'designed by you, baked by Neetu',
+    description: 'Pick the size, flavour, design and extras. You see an estimated price straight away, and Neetu confirms the final price on WhatsApp.',
+    priceLabel: 'Estimated from ₹300', image: 'cake', alt: 'Chocolate cake with a glossy chocolate finish', kind: 'everyday', cartIds: [], designer: '/cake',
   },
   {
     slug: 'poha', name: 'Ready-to-eat Poha', note: 'just add hot water',

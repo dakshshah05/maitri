@@ -7,6 +7,7 @@ Website for Maitri, Neetu Shah’s homemade vegetarian food brand. Built with Re
 | Page | Address | What it does |
 | --- | --- | --- |
 | Home | `/` | Hero, flip-book menu (with an “All dishes” grid view), ready-to-eat products, weekend specials, Neetu’s story, gallery, contact |
+| Cake designer | `/cake` | Pick size, flavour, design and extras, see a live drawing of the cake and an estimated price, then add it to the cart |
 | Ready-to-eat guide | `/guide/<product>` | How much water to add (with a pack calculator), how long to keep it covered (with a timer that buzzes), steps, storage and shelf life. QR stickers point here |
 | All guides | `/guide` | Every ready-to-eat guide |
 | QR stickers | `/qr-stickers` | Printable round stickers with a QR code for each ready-to-eat product, plus PNG downloads |
@@ -47,8 +48,29 @@ npm run build      # outputs dist/
 
 - Quantities are whole numbers from 1 to 99 per option. Adding more than 99 caps at 99.
 - The cart is saved in the browser (and synced across tabs). Bad saved data is ignored.
-- Subtotal includes only fixed-price items. Cake (“from ₹300”) and sabzi (price on WhatsApp) are listed but left out of the subtotal, and the message says so.
+- Subtotal includes only fixed-price items. Poha and sabzi (price on WhatsApp) are listed but left out of the subtotal, and the message says so.
+- Custom cakes are separate lines with all their details. Their price is shown as an estimate range, and when the cart also has fixed-price items it shows an estimated total. Identical cakes merge; at most 10 of one cake.
 - The WhatsApp message lists each item, quantity, line price, subtotal, the customer’s name and note. Nothing is charged on the site.
+
+## Cake prices (estimates)
+
+All cake prices live in `src/cake-model.ts`. Change a number there and the designer, cart and WhatsApp message all update. The current figures are estimates for Neetu to adjust.
+
+| Size | Serves | Estimate |
+| --- | --- | --- |
+| ½ kg | 4–6 | ₹300–400 |
+| 1 kg | 8–10 | ₹550–700 |
+| 1½ kg | 12–15 | ₹800–1,000 |
+| 2 kg | 16–20 | ₹1,050–1,300 |
+| 3 kg | 25–30 | ₹1,550–1,900 |
+
+**Flavour, extra per kg:** Vanilla and Chocolate included · Pineapple and Butterscotch +₹50 · Black Forest and Mango +₹100 · Red Velvet and Chocolate Truffle +₹150 · Rasmalai +₹200
+
+**Design:** Simple included (1 day’s notice) · Decorated +₹150–300 (2 days) · Theme or custom +₹500–1,200 (3 days)
+
+**Extras:** Happy Birthday topper ₹50–100 · Custom name topper ₹150–250 · Edible photo print ₹200–350 · Fondant figures ₹150–300 each (up to 5) · Candles ₹20–40 · Sparkler candles ₹60–100 each (up to 4) · Message on the cake free
+
+The customer must pick a date at least the design’s notice period away. For anything urgent they use “Just ask Neetu about this cake”.
 
 ## Design
 

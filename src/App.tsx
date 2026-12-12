@@ -7,6 +7,7 @@ import { MenuSection } from './components/MenuBook'
 import { Contact, DishMarquee, DomeGallery, Hero, ReadyToEat, Story, WeekendStack, ZoomStory } from './components/home'
 import { GuidePage, GuidesIndex, NotFound } from './components/guides'
 import { StickersPage } from './components/stickers'
+import { CakeDesigner } from './components/CakeDesigner'
 
 function Home() {
   useDocumentTitle('Maitri | Homemade with love by Neetu Shah', 'Homemade vegetarian food by Neetu Shah. Theple, sev khamni, mathri, cakes, ready-to-eat poha and weekend specials. Order on WhatsApp.')
@@ -29,6 +30,7 @@ function Route({ path }: { path: string }) {
   const guide = path.match(/^\/(?:guide|how-to-make)\/([a-z0-9-]+)$/)
   if (guide) return <GuidePage slug={guide[1]} />
   if (path === '/qr-stickers') return <StickersPage />
+  if (path === '/cake') return <CakeDesigner />
   return <NotFound />
 }
 

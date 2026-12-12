@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode, TouchEvent as ReactTouchEvent } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { BookOpen, ChevronLeft, ChevronRight, LayoutGrid, MessageCircle } from 'lucide-react'
+import { BookOpen, Cake, ChevronLeft, ChevronRight, LayoutGrid, MessageCircle } from 'lucide-react'
 import { AddToCart } from '../cart'
 import { business, products, whatsappUrl } from '../data'
 import type { Product } from '../data'
@@ -34,6 +34,10 @@ const pages: Page[] = [
   { kind: 'back' },
 ]
 const pageOf = (slug: string) => pages.findIndex(page => page.kind === 'product' && page.product.slug === slug)
+
+function DesignCta({ to }: { to: string }) {
+  return <div className="design-cta"><p>Choose size, flavour, design and extras. See the estimate instantly.</p><Link to={to} className="btn btn-primary"><Cake size={17} />Design your cake</Link></div>
+}
 
 function PageShell({ number, children, tone = 'paper' }: { number?: number; children: ReactNode; tone?: 'paper' | 'cover' }) {
   return <div className={`page page-${tone}`}>
@@ -77,7 +81,7 @@ function PageContent({ page, index, go }: { page: Page; index: number; go: (page
         <h3 className="menu-name">{product.name}</h3>
         <p className="menu-desc">{product.description}</p>
         <p className="menu-price">{product.regularPrice && <s aria-label={`Regular price ${product.regularPrice}`}>{product.regularPrice}</s>}{product.priceLabel}</p>
-        <AddToCart cartIds={product.cartIds} compact />
+        {product.designer ? <DesignCta to={product.designer} /> : <AddToCart cartIds={product.cartIds} compact />}
         {product.guide && <Link to={`/guide/${product.slug}`} className="guide-link">How to prepare it ({product.guide.waterPerPackMl} ml water, {product.guide.restMinutes} min)</Link>}
       </article></PageShell>
     }
@@ -181,7 +185,7 @@ function MenuGrid() {
         <h3>{product.name}</h3>
         <p className="menu-desc">{product.description}</p>
         <p className="menu-price">{product.regularPrice && <s aria-label={`Regular price ${product.regularPrice}`}>{product.regularPrice}</s>}{product.priceLabel}</p>
-        <AddToCart cartIds={product.cartIds} />
+        {product.designer ? <DesignCta to={product.designer} /> : <AddToCart cartIds={product.cartIds} />}
         {product.guide && <Link to={`/guide/${product.slug}`} className="guide-link">How to prepare it</Link>}
       </div>
     </Tilt>)}

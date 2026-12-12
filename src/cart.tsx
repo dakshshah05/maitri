@@ -3,21 +3,23 @@ import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Minus, Plus, ShoppingBag, Trash2, X, MessageCircle } from 'lucide-react'
 import { CartContext, useCart } from './cart-context'
-import { cartMessage, cartProducts, cartReducer, cartUnits, currency, hasFixed, hasUnpriced, linePrice, MAX_QUANTITY, pricedSubtotal, productFor, readCart } from './cart-model'
+import { cakeEstimateTotal, cartMessage, cartProducts, cartReducer, cartUnits, currency, hasCake, hasFixed, hasUnpriced, lineLabel, linePrice, lineTotal, MAX_CAKES, MAX_QUANTITY, pricedSubtotal, productFor, readCart } from './cart-model'
+import type { CartLine } from './cart-model'
+import { describeCake, formatRange } from './cake-model'
 import { products, whatsappUrl } from './data'
-import { goTo } from './router'
+import { goTo, usePath } from './router'
 
 const STORAGE_KEY = 'maitri-cart-v1'
 const DETAILS_KEY = 'maitri-details-v1'
 
-export function Quantity({ value, onChange, label, size = 'md' }: { value: number; onChange: (value: number) => void; label: string; size?: 'sm' | 'md' }) {
+export function Quantity({ value, onChange, label, size = 'md', max = MAX_QUANTITY }: { value: number; onChange: (value: number) => void; label: string; size?: 'sm' | 'md'; max?: number }) {
   const [draft, setDraft] = useState(String(value))
   const [synced, setSynced] = useState(value)
   if (synced !== value) { setSynced(value); setDraft(String(value)) }
   const commit = (raw: string) => {
     const next = Math.round(Number(raw))
     if (raw.trim() === '' || !Number.isFinite(next)) { setDraft(String(value)); return }
-    const clamped = Math.min(MAX_QUANTITY, Math.max(1, next))
+    const clamped = Math.min(max, Math.max(1, next))
     setDraft(String(clamped))
     if (clamped !== value) onChange(clamped)
   }
@@ -28,11 +30,11 @@ export function Quantity({ value, onChange, label, size = 'md' }: { value: numbe
         const raw = event.target.value.replace(/\D/g, '').slice(0, 2)
         setDraft(raw)
         const next = Number(raw)
-        if (raw && next >= 1 && next <= MAX_QUANTITY) onChange(next)
+        if (raw && next >= 1 && next <= max) onChange(next)
       }}
       onBlur={event => commit(event.target.value)}
       onKeyDown={event => { if (event.key === 'Enter') commit((event.target as HTMLInputElement).value) }} />
-    <button type="button" disabled={value >= MAX_QUANTITY} onClick={() => onChange(value + 1)} aria-label={`Increase ${label}`}><Plus size={15} /></button>
+    <button type="button" disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={`Increase ${label}`}><Plus size={15} /></button>
   </div>
 }
 
@@ -86,13 +88,21 @@ export function CartButton() {
   </button>
 }
 
+function barTotal(lines: CartLine[]) {
+  const subtotal = pricedSubtotal(lines), [low, high] = cakeEstimateTotal(lines)
+  if (hasCake(lines)) return `~${formatRange([subtotal + low, subtotal + high])}`
+  if (hasFixed(lines)) return `${currency(subtotal)}${hasUnpriced(lines) ? ' +' : ''}`
+  return 'Price to confirm'
+}
+
 function MobileCartBar({ onOpen }: { onOpen: () => void }) {
   const { lines } = useCart()
+  if (usePath() === '/cake') return null
   const count = cartUnits(lines)
   return <AnimatePresence>{count > 0 && <motion.button type="button" className="mobile-cart-bar" onClick={onOpen} initial={{ y: 90 }} animate={{ y: 0 }} exit={{ y: 90 }} transition={{ type: 'spring', stiffness: 320, damping: 30 }}>
     <span className="mcb-count">{count}</span>
     <span className="mcb-label">View cart</span>
-    <span className="mcb-total">{hasFixed(lines) ? currency(pricedSubtotal(lines)) : 'Price to confirm'}{hasUnpriced(lines) && hasFixed(lines) ? ' +' : ''}</span>
+    <span className="mcb-total">{barTotal(lines)}</span>
   </motion.button>}</AnimatePresence>
 }
 
@@ -123,6 +133,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => { element.close(); document.documentElement.classList.remove('is-locked'); setConfirmClear(false) }
   }, [open])
   const subtotal = pricedSubtotal(lines)
+  const estimate = cakeEstimateTotal(lines)
   const units = cartUnits(lines)
   const slugFor = (id: string) => products.find(product => product.cartIds.includes(id))?.slug
   return <CartContext.Provider value={{ lines, dispatch, openCart: () => setOpen(true), announce: setAnnouncement }}>
@@ -139,16 +150,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
           <div className="cart-lines">
             <AnimatePresence initial={false}>
               {lines.map(line => {
-                const product = productFor(line.id)!
-                const slug = slugFor(line.id)
+                const label = lineLabel(line)
+                const product = productFor(line.id)
+                const slug = line.cake ? 'cake' : slugFor(line.id)
                 const image = products.find(item => item.slug === slug)?.image
+                const each = product?.price != null ? ` · ${currency(product.price)} each` : ''
                 return <motion.article layout className="cart-line" key={line.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24, height: 0, marginBottom: 0, paddingBlock: 0 }}>
                   <img className={image ? '' : 'is-logo'} src={image ? `/images/${image}-480.webp` : '/images/logo-160.webp'} alt="" width="64" height="64" />
                   <div className="cart-line-body">
-                    <div className="cart-line-top"><div><h3>{product.name}</h3><p>{product.option}{product.price !== null ? ` · ${product.pricing === 'from' ? 'from ' : ''}${currency(product.price)} each` : ''}</p></div><strong>{linePrice(product, line.quantity)}</strong></div>
+                    <div className="cart-line-top"><div><h3>{label.name}</h3><p>{label.detail}{each}</p></div><strong>{lineTotal(line)}</strong></div>
+                    {line.cake && <details className="cake-details"><summary>Cake details</summary><ul>{describeCake(line.cake).map(item => <li key={item}>{item}</li>)}</ul></details>}
                     <div className="cart-line-actions">
-                      <Quantity size="sm" value={line.quantity} onChange={quantity => dispatch({ type: 'set', id: line.id, quantity })} label={`${product.name} ${product.option} quantity in cart`} />
-                      <button type="button" className="text-btn" aria-label={`Remove ${product.name} ${product.option}`} onClick={() => { dispatch({ type: 'remove', id: line.id }); setAnnouncement(`Removed ${product.name} ${product.option} from cart.`) }}><Trash2 size={15} />Remove</button>
+                      <Quantity size="sm" max={line.cake ? MAX_CAKES : MAX_QUANTITY} value={line.quantity} onChange={quantity => dispatch({ type: 'set', id: line.id, quantity })} label={`${label.name} ${label.detail} quantity in cart`} />
+                      <button type="button" className="text-btn" aria-label={`Remove ${label.name} ${label.detail}`} onClick={() => { dispatch({ type: 'remove', id: line.id }); setAnnouncement(`Removed ${label.name} from cart.`) }}><Trash2 size={15} />Remove</button>
                     </div>
                   </div>
                 </motion.article>
@@ -157,11 +171,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
           </div>
           <div className="cart-form">
             <label>Your name <span>(optional)</span><input value={name} maxLength={80} autoComplete="name" onChange={event => setName(event.target.value)} placeholder="So Neetu knows who's ordering" /></label>
-            <label>Note for Neetu <span>(optional)</span><textarea maxLength={500} value={note} onChange={event => setNote(event.target.value)} placeholder="Cake flavour, delivery time, anything else" rows={2} /></label>
+            <label>Note for Neetu <span>(optional)</span><textarea maxLength={500} value={note} onChange={event => setNote(event.target.value)} placeholder="Delivery time, pickup, anything else" rows={2} /></label>
           </div>
           <footer className="cart-summary">
-            {hasFixed(lines) && <div className="subtotal"><span>Subtotal</span><motion.strong key={subtotal} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{currency(subtotal)}</motion.strong></div>}
-            <p className="fine">{hasUnpriced(lines) && hasFixed(lines) ? 'Subtotal leaves out items priced on WhatsApp. ' : ''}Neetu confirms availability and the final total on WhatsApp. No payment is taken here.</p>
+            {hasFixed(lines) && <div className="subtotal"><span>{hasCake(lines) ? 'Fixed-price items' : 'Subtotal'}</span><motion.strong key={subtotal} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{currency(subtotal)}</motion.strong></div>}
+            {hasCake(lines) && <div className="subtotal subtotal-estimate"><span>Cake estimate</span><strong>{formatRange(estimate)}</strong></div>}
+            {hasCake(lines) && hasFixed(lines) && <div className="subtotal subtotal-total"><span>Estimated total</span><strong>{formatRange([subtotal + estimate[0], subtotal + estimate[1]])}</strong></div>}
+            <p className="fine">{hasUnpriced(lines) && (hasFixed(lines) || hasCake(lines)) ? 'Totals leave out items priced on WhatsApp. ' : ''}{hasCake(lines) ? 'Cake prices are estimates. ' : ''}Neetu confirms availability and the final total on WhatsApp. No payment is taken here.</p>
             <a className="btn btn-primary btn-block" href={whatsappUrl(cartMessage(lines, note, name))} target="_blank" rel="noopener noreferrer"><MessageCircle size={19} />Send order on WhatsApp</a>
             <div className="cart-secondary">
               <button className="text-btn" type="button" onClick={() => setOpen(false)}>Keep browsing</button>
